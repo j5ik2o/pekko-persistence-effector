@@ -102,8 +102,8 @@ sbt
 
 ## 主要な依存関係
 
-- Apache Pekko（actors、persistence、typed、testkit）
-- プライマリ言語としてScala 3.7.0
+- Apache Pekko 2.0（actors、persistence、typed、testkit）。0.9.0 から Pekko 2.0 だけに対応する。Pekko 1.x 向けは 0.8.x
+- プライマリ言語としてScala 3.7.4（Java 21 向けにビルド）
 - ロギング用のSLF4J/Logback
 - テスト用のScalaTest
 - ローカル永続化テスト用のLevelDB
