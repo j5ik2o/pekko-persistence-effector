@@ -17,8 +17,8 @@ import scala.concurrent.duration.*
 /**
  * Recovery when the journal replays the events in several windows.
  *
- * Pekko 2.0 splits a replay into windows of `replay-batch-size` events and calls `asyncReplayMessages` once per
- * window. Pekko 1.1 ignores the setting and replays in one call, so this spec only exercises the windows on Pekko 2.0.
+ * Pekko 2.0 splits a replay into windows of `replay-batch-size` events and calls `asyncReplayMessages` once per window.
+ * Pekko 1.1 ignores the setting and replays in one call, so this spec only exercises the windows on Pekko 2.0.
  */
 class WindowedReplayRecoverySpec
   extends ScalaTestWithActorTestKit(
