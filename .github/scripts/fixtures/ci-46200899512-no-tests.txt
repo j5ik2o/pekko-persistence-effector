@@ -1,0 +1,46 @@
+[sbt_options] declare -a sbt_options=()
+[process_args] java_version = '21'
+[debug] running native client
+# Executing command line:
+/opt/hostedtoolcache/sbt/2.1.1/sbt/bin/sbtn-x86_64-pc-linux
+--sbt-script=/opt/hostedtoolcache/sbt/2.1.1/sbt/bin/sbt
+-v
+test
+
+[[0minfo[0m] entering thin client - BEEP WHIRR
+[[0minfo[0m] starting sbt server in the background
+[[0minfo[0m] use 'sbt shutdown' to shutdown the server
+[[0minfo[0m]  
+[0m[[0m[0minfo[0m] [0m[0mwelcome to sbt 2.0.12 (Eclipse Adoptium Java 21.0.13.1)[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mloading project definition from /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/project[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mset current project to pekko-persistence-effector-root (in build file:/home/runner/work/pekko-persistence-effector/pekko-persistence-effector/)[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[33mwarn[0m] [0m[0mCredentials file /home/runner/.sbt/1.0/sonatype_credentials does not exist[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mcompiling 29 Scala sources and 1 Java source to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector/classes ...[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mInstrumenting 0 classes to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector-root/classes[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mPassed: Total 0, Failed 0, Errors 0, Passed 0[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mNo tests to run for Test / testQuick[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mdone compiling[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mcompiling 17 Scala sources and 17 Java sources to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector-example/classes ...[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mcompiling 16 Scala sources to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector/test-classes ...[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mdone compiling[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mcompiling 13 Scala sources to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector-example/test-classes ...[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mdone compiling[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mInstrumenting 134 classes to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector-example/jacoco/instrumented-classes[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mPassed: Total 0, Failed 0, Errors 0, Passed 0[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mNo tests to run for example / Test / testQuick[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mdone compiling[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mInstrumenting 157 classes to /home/runner/work/pekko-persistence-effector/pekko-persistence-effector/target/out/jvm/scala-3.7.4/pekko-persistence-effector/jacoco/instrumented-classes[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mPassed: Total 0, Failed 0, Errors 0, Passed 0[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mNo tests to run for library / Test / testQuick[0m[0J
+[0J[[32msuccess[0m] elapsed time: 18 s
