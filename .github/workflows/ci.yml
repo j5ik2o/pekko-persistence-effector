@@ -65,5 +65,5 @@ jobs:
           java-version: '21'
           cache: 'sbt'
       - uses: sbt/setup-sbt@v1
-      - name: sbt test
-        run: sbt -v test
+      - name: sbt testFull
+        run: sbt -v testFull
