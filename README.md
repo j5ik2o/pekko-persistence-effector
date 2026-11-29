@@ -352,9 +352,26 @@ This library is particularly well-suited for:
 - When you need a more natural actor programming style for event sourcing applications (Scala or Java).
 - When resilience against temporary persistence failures is required.
 
+## Requirements
+
+| pekko-persistence-effector | Apache Pekko | Java |
+|:--|:--|:--|
+| 0.9.x | 2.0.x | 21 or later |
+| 0.8.x | 1.1.x | 21 or later |
+
+- 0.9.0 and later support Apache Pekko 2.0 only. If you are on Apache Pekko 1.x, stay on 0.8.x.
+- The library is built with Scala 3.7.4.
+
+### Upgrading from 0.8.x
+
+- Upgrade your Apache Pekko dependencies to 2.0 together with this library. The Effector API is unchanged, so your code that calls it does not change.
+- Events and snapshots already stored with 0.8.x on Apache Pekko 1.x can still be read after the upgrade.
+
 ## Installation
 
 Note: This library does not depend on `pekko-persistence-typed`. You can use this library even without adding `pekko-persistence-typed` as a dependency.
+
+The latest version requires Apache Pekko 2.0. If you are on Apache Pekko 1.x, use a 0.8.x version instead of the latest one (see [Requirements](#requirements)).
 
 ### SBT
 
