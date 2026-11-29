@@ -1,0 +1,26 @@
+[0J[0m[[0m[0minfo[0m] [0m[0mPassed: Total 0, Failed 0, Errors 0, Passed 0[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0mNo tests to run for Test / testQuick[0m[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-7] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Snapshot criteria evaluation result: true[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-7] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Taking snapshot at sequence number 4[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-7] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Taking snapshot for state: TestState(Vector(event1, event2, event3))[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.i.s.PersistenceStoreActor - PersistSnapshot: PersistSnapshot(TestState(Vector(event1, event2, event3)),Actor[pekko://SnapshotCriteriaIntegrationSpec/user/$k/$$a-adapter#-753972168])[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-7] c.g.j.p.p.e.i.s.PersistenceStoreActor - SaveSnapshotSuccess[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Waiting for message: StandardPersistedState(TestState(Vector(event1, event2, event3)))[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Persisted snapshot: StandardPersistedState(TestState(Vector(event1, event2, event3)))[0J
+[0J[DEBUG] 2026-11-27 00:34:13.857 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - All events processed. Final state: TestState(Vector(event1, event2, event3, event4))[0J
+[0J[DEBUG] 2026-11-27 00:34:13.905 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.i.s.PersistenceStoreActor - receiveRecover: SnapshotOffer: TestState(Vector(event1, event2, event3))[0J
+[0J[DEBUG] 2026-11-27 00:34:13.905 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-6] c.g.j.p.p.e.i.s.PersistenceStoreActor - receiveRecover: RecoveryCompleted[0J
+[0J[DEBUG] 2026-11-27 00:34:13.905 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-5] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - Recovery completed. State = TestState(Vector(event1, event2, event3)), SequenceNr = 4[0J
+[0J[DEBUG] 2026-11-27 00:34:13.926 [SnapshotCriteriaIntegrationSpec-pekko.actor.default-dispatcher-12] c.g.j.p.p.e.s.PersistenceEffector$$anon$1 - All events processed. Final state: TestState(Vector(event1, event2, event3, event4, event5))[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[32m- should verify snapshot restoration after actor restart (104 milliseconds)[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mRun completed in 14 seconds, 958 milliseconds.[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mTotal number of tests run: 84[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mSuites: completed 10, aborted 0[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mTests: succeeded 84, failed 0, canceled 6, ignored 0, pending 0[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[32mAll tests passed.[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mRun completed in 14 seconds, 332 milliseconds.[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mTotal number of tests run: 107[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mSuites: completed 10, aborted 0[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[36mTests: succeeded 107, failed 0, canceled 0, ignored 0, pending 0[0m[0m[0J
+[0J[0m[[0m[0minfo[0m] [0m[0m[32mAll tests passed.[0m[0m[0J
+[0J[[32msuccess[0m] elapsed time: 32 s

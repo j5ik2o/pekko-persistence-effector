@@ -11,6 +11,8 @@ on:
       - '.scalafmt.conf'
       - 'project/build.properties'
       - '.github/workflows/ci.yml'
+      - '.github/scripts/**'
+      - '.github/test-count-baseline'
   pull_request:
     branches:
       - main
@@ -21,6 +23,8 @@ on:
       - '.scalafmt.conf'
       - 'project/build.properties'
       - '.github/workflows/ci.yml'
+      - '.github/scripts/**'
+      - '.github/test-count-baseline'
   schedule:
     - cron: '0 * * * *'
 env:
@@ -32,6 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
+      - name: test the test-count guard
+        run: python3 -B -m unittest discover -s .github/scripts
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
@@ -45,6 +51,11 @@ jobs:
     needs: lint
     env:
       TEST_TIME_FACTOR: 3
+    # run: の段の出力を残し、実行した試験の数が 0 か、.github/test-count-baseline の 90% 未満なら落とす（#240）。
+    # 試験の段に shell: を付けると、この検査が外れる。試験でない run: の段を足すときは、その段に shell: bash を付ける。
+    defaults:
+      run:
+        shell: bash .github/scripts/run-and-check-test-count.sh {0}
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
