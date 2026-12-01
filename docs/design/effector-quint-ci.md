@@ -23,7 +23,7 @@
 | Quint の版固定 | `package.json` を新設し `devDependencies` に `"@informalsystems/quint": "0.32.0"` を固定、`package-lock.json` を生成（`.gitignore` に `node_modules/` を追加） | `npx` による非決定的な取得を防ぎ、`npm ci` で lockfile の integrity 検証を通す |
 | Rust 評価器の固定 | `v0.6.0` の `quint_evaluator-x86_64-unknown-linux-gnu.tar.gz` と展開後バイナリの sha256 を `ci.yml` に固定し、`actions/cache@v4` + `gh release download`（最大 3 回リトライ）で取得 | Quint 初回起動時の無認証 GitHub API 呼び出し（レート制限・1 ページ目落ち）を防ぐ |
 | 検査スクリプト | `tools/quint-check-specs.sh` を新設（pcee / PPD 準拠）し、CI とローカルの両方から同一手順を実行。単体テスト `tools/tests/test_quint_check_specs.py` を併設 | 再現性と保守性の統一。複数モジュール `*_test.qnt`（`effectorCoreProdTest` 他 6 モジュール）と import 混入非テストモジュール（`run` 0 件）を正しく扱うため pcee 版 `check_test` と `QUINT_LOCKFILE` 差し替えを採用 |
-| 集約チェック配下への組込 | 新規 `quint` ジョブ（`timeout-minutes: 15`）を `lint` と並列実行し、既存 `test` ジョブの `needs` を `lint` から `[lint, quint]` へ更新 | ブランチ保護の既存必須チェック名（`lint` / `test`）を一切変えず、`quint` 失敗時に `test` が実行されずマージを阻止できる。`lint` と並列実行のためクリティカルパス増加を最小化 |
+| 集約チェック配下への組込 | 新規 `quint` ジョブ（`timeout-minutes: 15`, `permissions: { contents: read }`）を `lint` と並列実行し、既存 `test` ジョブの `needs` を `[lint, quint]`、`if: ${{ !cancelled() }}` とし、先頭ステップ（`shell: bash`）で `needs.lint.result != 'success' || needs.quint.result != 'success'` のとき `exit 1` で明示失敗させる | GitHub は必須チェックの `skipped` をマージ許可として扱うため、`needs` だけでは `quint` 失敗時に `test` が `skipped` で素通りし得る。`if: ${{ !cancelled() }}`＋明示失敗ガードにより既存必須チェック名（`lint` / `test`）を変えずに確実にマージを阻止する |
 | トリガー `paths` の拡張 | `on.push.paths` と `on.pull_request.paths` に `'specs/**'`, `'tools/**'`, `'package.json'`, `'package-lock.json'` を追加 | Quint 仕様や検査スクリプトのみを変更する PR でも CI が確実に起動するようにする |
 | 週次シード探索モード | 初期導入では実装対象外（通常モード・固定シード `0x7` のみ実装） | 初期導入の差分と複雑さを最小化するため |
 | 変更してはいけない範囲 | `library/src/main/**`、`example/src/main/**`、`lint` ジョブの既存ステップ、`test` ジョブの `defaults.run.shell` および `sbt -v testFull` ステップ | 本タスクは Quint CI 組込のみにスコープを限定 |
@@ -65,6 +65,7 @@
 
 ### 5.1 実行前提・環境変数
 - `set -uo pipefail` および `shopt -s nullglob`。
+- `export FORCE_COLOR=0`（呼び出し元に `FORCE_COLOR=1` 等があっても `quint` が ANSI カラー制御コードを出力して正規表現パースを壊さないようにする）。
 - 環境変数による差し替え（単体テスト用）：
   - `QUINT`（既定: `./node_modules/.bin/quint`）
   - `QUINT_SPECS_DIR`（既定: `specs`）
@@ -110,7 +111,7 @@
      - `pass`: exit 0、`[ok] No violation found` を含む、`Trace length statistics: max=N` の `N > 1`。
      - `violation`: exit 非 0、`[violation]` と `Invariant violated` の両方を含む、かつ `^\[State 1\]$` を含む。
    - `--witnesses` に指定された全 witness について、固定文字列一致（`awk index()`）で `<w> was witnessed in <count>` の `<count> >= 1` を検証。
-   - `$dir/*.qnt` のうち `*_test.qnt` 以外のすべてのファイルが `ci-runs.txt` に 1 回以上登場すること。
+   - `$dir/*.qnt` のうち `*_test.qnt` 以外のすべてのファイルが `ci-runs.txt` に **`pass` 行として** 1 回以上登場すること（`violation` 行だけでは通常仕様のカバレッジとはみなさず失敗とする）。
 
 ---
 
@@ -130,6 +131,12 @@
 
 - `runs-on: ubuntu-latest`
 - `timeout-minutes: 15`
+- `permissions: { contents: read }`（最小権限を明示）
+- Quint バージョン更新手順（`ci.yml` コメントにも反映）：
+  1. `package.json` の `@informalsystems/quint` を更新し `npm install` で `package-lock.json` を更新する。
+  2. `tools/tests/test_quint_check_specs.py` の `EXPECTED_QUINT_VERSION` を新しい版に更新する。
+  3. `QUINT_EVALUATOR_VERSION` が変わっていれば `ci.yml` の `archive_sha256` / `executable_sha256` を更新する。
+  4. `bash tools/quint-check-specs.sh` を実行し、witness 到達数に変化があれば `specs/effector-core/README.md` の実測値を更新する（`ci-runs.txt` には件数を書かない）。
 - ステップ構成：
   1. `actions/checkout@v7`（既存 `lint` / `test` と版を揃える、`persist-credentials: false`）
   2. `actions/setup-node@v4`（`node-version: "20"`, `cache: npm`）
@@ -152,16 +159,18 @@
   9. **Check Quint specs**:
      - `bash tools/quint-check-specs.sh`
 
-### 6.3 既存 `test` ジョブの `needs` 更新
+### 6.3 既存 `test` ジョブの `needs`・`if`・明示失敗ガード更新
 
 ```yaml
   test:
     runs-on: ubuntu-latest
     needs: [lint, quint]
+    if: ${{ !cancelled() }}
 ```
 
-- `test` ジョブの `name`・`env`・`defaults.run.shell`・`steps` は一切変更しない。
-- **ブランチ保護への影響**：必須チェック名（`lint` / `test`）は不変であり、新規必須チェック名の追加不要。`quint` が失敗すると `test` が skipped 扱いとなりマージがブロックされる。
+- `steps` の先頭に、`shell: bash` を明示したゲートステップ（`defaults.run.shell` の #240 件数ガードを外すため `shell: bash` が必須）を配置し、`needs.lint.result != 'success'` または `needs.quint.result != 'success'` の場合に `exit 1` で明示的に失敗させる。
+- 既存の `test` ジョブの `name`・`env`・`defaults.run.shell`・`sbt -v testFull` ステップはそのまま維持する。
+- **ブランチ保護への影響**：GitHub は必須チェックが `skipped` になるとマージを許可してしまうため、`if: ${{ !cancelled() }}` と先頭の明示失敗ガードにより、`lint` または `quint` が失敗したときに `test` を必ず `failure` に落とす。必須チェック名（`lint` / `test`）は不変であり、新規必須チェック名の追加不要。
 
 ---
 

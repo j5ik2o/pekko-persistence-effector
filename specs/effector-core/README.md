@@ -114,7 +114,7 @@
 | `BackoffConfig`（`BackoffSupervisor`）の遅延・再試行タイミング | 本番のみ（モデルにない） | `PersistenceStoreActor.props`（L48–58）は子障害時の再起動遅延を扱う。本モデルでは親の `restartParent` として再起動を時刻抽象化しており、指数バックオフのタイマー計算はモデル外 |
 | `stashSize` 上限超過（`StashOverflowException`） | 本番のみ（モデルにない） | 既定値は `Int.MaxValue`（`PersistenceEffector.scala` L190）。有限上限指定時のオーバーフロー例外は単体テストで検証する対象とし、本モデルでは `MAX_CMDS = 4` の範囲で溢れない前提 |
 | `MessageConverter` の型変換・`javadsl` ラッパー（`PersistenceEffectorWrapper`） | 本番のみ（モデルにない） | 型アダプタ層であり、状態遷移は `DefaultPersistenceEffector` に委譲される |
-| `persistSnapshot` 単独呼び出し（イベントなし） | 本番のみ（モデルにない） | `handleSnapshotSave` → `waitForMessage(unwrapPersistedSnapshot)` → `deleteOldSnapshots` の遷移は `CmdPersistWithSnapshot` / `CmdPersistMulti` のスナップショット経路と同一であり、状態機械の到達状態を増やさない |
+| `persistSnapshot` 単独呼び出し（イベントなし） | 本番のみ（モデルにない） | 本番のみの入口であり、特に `persistSnapshot(snapshot, force = true)` はイベント永続化を伴わずに同一シーケンス番号へスナップショットを再保存し得る。本モデルにはこの入口を持たないため、単独呼び出しによる到達状態の増減は未検証であり、挙動は Scala の単体・統合テスト（`sbt testFull`）で担保する |
 
 ---
 

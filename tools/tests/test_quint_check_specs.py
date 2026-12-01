@@ -67,6 +67,38 @@ def _write_executable(path: Path, content: str) -> None:
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
+def _extract_event_paths_fallback(raw: str, event: str) -> list[str]:
+    """Extract `on.<event>.paths` entries from ci.yml without PyYAML."""
+    lines = raw.splitlines()
+    in_on = False
+    in_event = False
+    in_paths = False
+    paths: list[str] = []
+    for line in lines:
+        if not in_on:
+            if re.match(r"^on:\s*$", line):
+                in_on = True
+            continue
+        if re.match(r"^\S", line):
+            break
+        if not in_event:
+            if re.match(rf"^  {re.escape(event)}:\s*$", line):
+                in_event = True
+            continue
+        if re.match(r"^  \S", line):
+            break
+        if not in_paths:
+            if re.match(r"^    paths:\s*$", line):
+                in_paths = True
+            continue
+        if re.match(r"^    \S", line):
+            break
+        m = re.match(r"^\s+-\s+['\"]?([^'\"#]+?)['\"]?\s*(?:#.*)?$", line)
+        if m:
+            paths.append(m.group(1).strip())
+    return paths
+
+
 def _make_fake_quint(
     path: Path,
     *,
@@ -74,6 +106,7 @@ def _make_fake_quint(
     parse_modules: list[dict] | None = None,
     test_passing_overrides: dict[str, int] | None = None,
     run_behavior: str = "default",
+    require_force_color_zero: bool = False,
 ) -> None:
     """Create a fake quint CLI that mimics quint 0.32.0 output."""
     if parse_modules is None:
@@ -101,7 +134,12 @@ def _make_fake_quint(
     ir_json = json.dumps({"modules": parse_modules})
     script = f"""#!/usr/bin/env python3
 import json
+import os
 import sys
+
+if {require_force_color_zero!r} and os.environ.get("FORCE_COLOR") != "0":
+    sys.stderr.write(f"expected FORCE_COLOR=0, got {{os.environ.get('FORCE_COLOR')!r}}\\n")
+    sys.exit(2)
 
 args = sys.argv[1:]
 if not args:
@@ -304,6 +342,11 @@ class TestQuintWorkflowAndPackageConfig(unittest.TestCase):
 
             quint_job = jobs["quint"]
             self.assertIn("timeout-minutes", quint_job)
+            self.assertEqual(
+                quint_job.get("permissions", {}).get("contents"),
+                "read",
+                "jobs.quint must explicitly declare permissions.contents: read",
+            )
             steps_text = json.dumps(quint_job.get("steps", []))
             self.assertIn(
                 "tools/quint-check-specs.sh",
@@ -335,20 +378,90 @@ class TestQuintWorkflowAndPackageConfig(unittest.TestCase):
                 {"lint", "quint"},
                 "jobs.test.needs must aggregate lint and quint without adding a new required check name",
             )
+            test_if = str(test_job.get("if", ""))
+            self.assertIn(
+                "!cancelled()",
+                test_if,
+                "jobs.test must set if: ${{ !cancelled() }} so upstream failure fails test instead of skipping it",
+            )
+            test_steps = test_job.get("steps", [])
+            self.assertGreater(len(test_steps), 0, "jobs.test must have steps")
+            first_step = test_steps[0]
+            self.assertEqual(
+                first_step.get("shell"),
+                "bash",
+                "jobs.test leading upstream-result gate step must set shell: bash to bypass #240 test-count shell",
+            )
+            first_step_text = json.dumps(first_step)
+            self.assertIn(
+                "needs.lint.result",
+                first_step_text,
+                "jobs.test leading gate step must check needs.lint.result",
+            )
+            self.assertIn(
+                "needs.quint.result",
+                first_step_text,
+                "jobs.test leading gate step must check needs.quint.result",
+            )
             self.assertIn(
                 "run-and-check-test-count.sh",
                 json.dumps(test_job.get("defaults", {})),
                 "Existing jobs.test defaults.run.shell test-count guard must remain intact",
             )
         else:
-            for required_path in REQUIRED_TRIGGER_PATHS:
-                self.assertIn(required_path, raw)
+            for event in ("push", "pull_request"):
+                paths = _extract_event_paths_fallback(raw, event)
+                for required_path in REQUIRED_TRIGGER_PATHS:
+                    self.assertIn(
+                        required_path,
+                        paths,
+                        f".github/workflows/ci.yml on.{event}.paths must include {required_path!r}",
+                    )
             self.assertRegex(raw, r"(?m)^  quint:\s*$")
+            self.assertRegex(raw, r"(?ms)^  quint:\s*.*?^    permissions:\s*\n      contents:\s*read\b")
             self.assertIn("tools/quint-check-specs.sh", raw)
             self.assertIn("test_quint_", raw)
             self.assertIn("QUINT_EVALUATOR_VERSION", raw)
             self.assertIn("::error::", raw)
             self.assertRegex(raw, r"needs:\s*\[.*lint.*quint.*\]|needs:\s*\[.*quint.*lint.*\]")
+            self.assertIn("!cancelled()", raw)
+            self.assertIn("needs.lint.result", raw)
+            self.assertIn("needs.quint.result", raw)
+
+    def test_fallback_event_path_parser_checks_push_and_pull_request_separately(self) -> None:
+        raw = WORKFLOW_PATH.read_text(encoding="utf-8")
+        # Both events in real ci.yml must include all required trigger paths.
+        for event in ("push", "pull_request"):
+            paths = _extract_event_paths_fallback(raw, event)
+            for required_path in REQUIRED_TRIGGER_PATHS:
+                self.assertIn(required_path, paths)
+
+        # Removing specs/** from pull_request.paths only must be detected even if push.paths still has it.
+        synthetic = "\n".join(
+            [
+                "on:",
+                "  push:",
+                "    branches:",
+                "      - main",
+                "    paths:",
+                "      - 'specs/**'",
+                "      - 'tools/**'",
+                "      - 'package.json'",
+                "      - 'package-lock.json'",
+                "  pull_request:",
+                "    branches:",
+                "      - main",
+                "    paths:",
+                "      - 'tools/**'",
+                "      - 'package.json'",
+                "      - 'package-lock.json'",
+                "jobs:",
+                "  lint:",
+                "    runs-on: ubuntu-latest",
+            ]
+        )
+        self.assertIn("specs/**", _extract_event_paths_fallback(synthetic, "push"))
+        self.assertNotIn("specs/**", _extract_event_paths_fallback(synthetic, "pull_request"))
 
 
 class TestQuintCheckSpecsScript(unittest.TestCase):
@@ -388,7 +501,7 @@ class TestQuintCheckSpecsScript(unittest.TestCase):
         )
         self.fake_quint = self.tmpdir / "fake-quint"
 
-    def _run_script(self) -> subprocess.CompletedProcess[str]:
+    def _run_script(self, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         self.assertTrue(
             SCRIPT_PATH.is_file(),
             f"tools/quint-check-specs.sh does not exist yet at {SCRIPT_PATH}",
@@ -397,6 +510,8 @@ class TestQuintCheckSpecsScript(unittest.TestCase):
         env["QUINT"] = str(self.fake_quint)
         env["QUINT_SPECS_DIR"] = str(self.specs_dir)
         env["QUINT_LOCKFILE"] = str(self.lockfile)
+        if extra_env:
+            env.update(extra_env)
         return subprocess.run(
             [_find_bash(), str(SCRIPT_PATH)],
             cwd=str(self.tmpdir),
@@ -563,6 +678,28 @@ class TestQuintCheckSpecsScript(unittest.TestCase):
             proc.returncode,
             0,
             f"Expected failure when a .qnt spec is missing from ci-runs.txt.\nSTDOUT:\n{proc.stdout}",
+        )
+
+    def test_fails_when_ci_runs_has_only_violation_lines_without_pass(self) -> None:
+        self.ci_runs.write_text(
+            "violation effector_core.qnt --main effectorNoIdleWatch --invariant noWedge --max-samples 100 --max-steps 40 --seed 0x7\n",
+            encoding="utf-8",
+        )
+        _make_fake_quint(self.fake_quint)
+        proc = self._run_script()
+        self.assertNotEqual(
+            proc.returncode,
+            0,
+            f"Expected failure when ci-runs.txt has only violation lines and no pass line for effector_core.qnt.\nSTDOUT:\n{proc.stdout}",
+        )
+
+    def test_sets_force_color_zero_when_env_has_force_color_one(self) -> None:
+        _make_fake_quint(self.fake_quint, require_force_color_zero=True)
+        proc = self._run_script(extra_env={"FORCE_COLOR": "1"})
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"Expected tools/quint-check-specs.sh to invoke quint with FORCE_COLOR=0 even when FORCE_COLOR=1.\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
         )
 
 

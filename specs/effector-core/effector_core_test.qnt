@@ -134,7 +134,7 @@ module effectorCoreProdTest {
       .then(parentReceiveDeleteSnapshotsFailed)
       .expect(wParentReceiveDeleteSnapshotsFailed and parentPhase == ParentFailed and noWedge and bookkeeping)
 
-  // 6. 較正用 witness（wNeverOverMaxCmds）が MAX_CMDS 到達後も常に偽であることを検証
+  // 6. 較正用 witness（wNeverOverMaxCmds）が MAX_CMDS 到達後も常に偽であり、5 件目が拒否されることを検証
   run calibrationNeverOverMaxCmdsTest =
     init
       .then(storeRecoverDone)
@@ -144,6 +144,7 @@ module effectorCoreProdTest {
       .then(sendCmd(CmdRead))
       .then(sendCmd(CmdRead))
       .expect(nextCmdId == MAX_CMDS + 1 and not(wNeverOverMaxCmds) and completedOrder == List(1, 2, 3, 4) and bookkeeping)
+      .then(sendCmd(CmdRead).fail())
 }
 
 // ---- ミュータント検証テスト（各不変条件が恒真でないことを決定的シナリオでも実証） ----
