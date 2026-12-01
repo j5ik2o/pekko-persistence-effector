@@ -1,0 +1,22 @@
+# The quint runs of specs/effector-core/ that CI executes (tools/quint-check-specs.sh).
+# One run per line: <pass|violation> <file> <arguments of quint run>.
+# Every line requires --seed, --max-samples (2 or more), --max-steps, and
+# --invariant or --invariants; the runner adds --verbosity=2.
+#
+# --witnesses lists witnesses that must be seen at least once under the fixed seed
+# (only witnesses observed 4+ times are listed so harmless RNG shifts do not flake).
+# Calibration witness wNeverOverMaxCmds (expected 0 traces) is intentionally omitted
+# from --witnesses and checked as false in effector_core_test.qnt.
+# If a witness drops to 0, investigate whether the spec lost a reachable path or
+# needs more samples before removing the witness.
+
+# 1. Production design (effectorCoreProd): all 6 invariants in a single run + all 24 action/state witnesses.
+pass effector_core.qnt --main effectorCoreProd --invariants noWedge singleInFlightPersist stateConsistentWithJournal fifoCommandOrder retentionSafety bookkeeping --max-samples 20000 --max-steps 40 --seed 0x7 --witnesses wSendCmd wUnstashNext wStoreRecoverDone wParentReceiveRecoveryDone wStorePersistSucceed wStorePersistFail wParentReceiveEventsSucceeded wParentReceiveEventsFailure wStoreSnapshotSucceed wStoreSnapshotFail wParentReceiveSnapshotSucceeded wParentReceiveSnapshotFailed wStoreDeleteSnapshotsSucceed wStoreDeleteSnapshotsFail wParentReceiveDeleteSnapshotsSucceeded wParentReceiveDeleteSnapshotsFailed wStoreCrash wParentReceiveTerminated wRestartParent wStashedDuringRecovery wStashedDuringPersist wSnapshotTaken wSnapshotDeleted wRecoveredNonEmptyJournal
+
+# 2-7. Negative controls (mutants): prove all 5 primary safety invariants are non-tautological.
+violation effector_core.qnt --main effectorNoIdleWatch --invariant noWedge --max-samples 20000 --max-steps 40 --seed 0x7
+violation effector_core.qnt --main effectorIgnorePersistFailure --invariant noWedge --max-samples 20000 --max-steps 40 --seed 0x7
+violation effector_core.qnt --main effectorNoStashDuringPersist --invariant singleInFlightPersist --max-samples 20000 --max-steps 40 --seed 0x7
+violation effector_core.qnt --main effectorBadRecovery --invariant stateConsistentWithJournal --max-samples 20000 --max-steps 40 --seed 0x7
+violation effector_core.qnt --main effectorLifoStash --invariant fifoCommandOrder --max-samples 20000 --max-steps 40 --seed 0x7
+violation effector_core.qnt --main effectorOverDeleteSnapshots --invariant retentionSafety --max-samples 20000 --max-steps 40 --seed 0x7
