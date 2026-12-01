@@ -1,0 +1,26 @@
+# The quint runs of specs/retention-recovery/ that CI executes (tools/quint-check-specs.sh).
+# One run per line: <pass|violation> <file> <arguments of quint run>.
+# Every line requires --seed, --max-samples (2 or more), --max-steps, and
+# --invariant or --invariants; the runner adds --verbosity=2.
+#
+# --witnesses lists witnesses that must be seen at least once under the fixed seed
+# (only witnesses observed 6+ times are listed so harmless RNG shifts do not flake).
+# Calibration witness wNeverOverMaxOps (expected 0 traces) is intentionally omitted
+# from --witnesses and checked as false in retention_recovery_test.qnt.
+# If a witness drops to 0, investigate whether the spec lost a reachable path or
+# needs more samples before removing the witness.
+
+# 1. Production design (SNAPSHOT_EVERY=2, KEEP_N_SNAPSHOTS=1): all 7 invariants + all 26 action/state witnesses.
+pass retention_recovery.qnt --main retentionRecoveryProd --invariants retentionBoundarySafety eventRetentionSafety snapshotStateConsistency recoverableStateConsistency noWedgeOnFailure inFlightCleanupOnFailure bookkeeping --max-samples 20000 --max-steps 50 --seed 0x7 --witnesses wSubmitOp wUnstashNext wStoreRecoverDone wParentReceiveRecoveryDone wStorePersistSucceed wStorePersistFail wParentReceiveEventsSucceeded wParentReceiveEventsFailure wStoreSnapshotSucceed wStoreSnapshotFail wParentReceiveSnapshotSucceeded wParentReceiveSnapshotFailed wStoreDeleteSnapshotsSucceed wStoreDeleteSnapshotsFail wParentReceiveDeleteSnapshotsSucceeded wParentReceiveDeleteSnapshotsFailed wStoreCrash wParentReceiveTerminated wRestartParent wForceResavedSameSeqNr wSnapshotOnlySkipped wSnapshotAtSeqZero wSnapshotAtNonMultiple wRetentionDeleted wRecoveredFromSnapPlusTail wMultiSnapshotsKept
+
+# 2. Production design with KEEP_N_SNAPSHOTS=2 (SNAPSHOT_EVERY=2, KEEP_N_SNAPSHOTS=2): all 7 invariants.
+pass retention_recovery.qnt --main retentionRecoveryKeep2 --invariants retentionBoundarySafety eventRetentionSafety snapshotStateConsistency recoverableStateConsistency noWedgeOnFailure inFlightCleanupOnFailure bookkeeping --max-samples 10000 --max-steps 50 --seed 0x7
+
+# 3-9. Negative controls (mutants): prove all 6 primary safety invariants are non-tautological.
+violation retention_recovery.qnt --main retentionOverDelete --invariant retentionBoundarySafety --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionDeleteEventsOnRetention --invariant eventRetentionSafety --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionForceSnapAdvancesSeqNr --invariant snapshotStateConsistency --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionStaleForceSnapshot --invariant snapshotStateConsistency --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionBadRecoveryReplay --invariant recoverableStateConsistency --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionIgnoreCrashInSnapshot --invariant noWedgeOnFailure --max-samples 20000 --max-steps 50 --seed 0x7
+violation retention_recovery.qnt --main retentionLeakInFlightOnFailure --invariant inFlightCleanupOnFailure --max-samples 20000 --max-steps 50 --seed 0x7
