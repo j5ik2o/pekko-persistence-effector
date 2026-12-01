@@ -11,6 +11,9 @@
 set -uo pipefail
 shopt -s nullglob
 
+# quint honours FORCE_COLOR and would decorate the output this script parses.
+export FORCE_COLOR=0
+
 quint=${QUINT:-./node_modules/.bin/quint}
 specs=${QUINT_SPECS_DIR:-specs}
 lockfile=${QUINT_LOCKFILE:-package-lock.json}
@@ -202,7 +205,7 @@ check_run() {
 }
 
 # check_runs <dir>: every line of <dir>/ci-runs.txt, and every spec that is not
-# a test file must be the subject of a line.
+# a test file must be the subject of a successful pass line.
 # shellcheck disable=SC2094 # fail writes to stdout, not to the list it reads.
 check_runs() {
   local dir=$1 list=$1/ci-runs.txt n=0 line words spec ok=true covered=() s
@@ -219,8 +222,12 @@ check_runs() {
       ok=false
       continue
     fi
-    covered+=("${words[1]}")
-    check_run "$list" "$n" "${words[0]}" "$dir/${words[1]}" "${words[@]:2}" || ok=false
+    if ! check_run "$list" "$n" "${words[0]}" "$dir/${words[1]}" "${words[@]:2}"; then
+      ok=false
+    elif [ "${words[0]}" = pass ]; then
+      # A violation line only exercises a mutant; it is not coverage of the spec.
+      covered+=("${words[1]}")
+    fi
   done <"$list"
   set +f
   for spec in "$dir"/*.qnt; do
