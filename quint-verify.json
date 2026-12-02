@@ -1,0 +1,109 @@
+{
+  "specs": [
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "noWedge",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "singleInFlightPersist",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "stateConsistentWithJournal",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "fifoCommandOrder",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "retentionSafety",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/effector-core/effector_core.qnt",
+      "main": "effectorCoreProd",
+      "invariant": "bookkeeping",
+      "max_steps": 5,
+      "timeout_sec": 60
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "retentionBoundarySafety",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "eventRetentionSafety",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "snapshotStateConsistency",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "recoverableStateConsistency",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "noWedgeOnFailure",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "inFlightCleanupOnFailure",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryProd",
+      "invariant": "bookkeeping",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryKeep2",
+      "invariant": "retentionBoundarySafety",
+      "max_steps": 5,
+      "timeout_sec": 120
+    },
+    {
+      "spec": "specs/retention-recovery/retention_recovery.qnt",
+      "main": "retentionRecoveryKeep2",
+      "invariant": "recoverableStateConsistency",
+      "max_steps": 5,
+      "timeout_sec": 120
+    }
+  ]
+}
