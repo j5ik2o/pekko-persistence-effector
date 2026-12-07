@@ -116,7 +116,7 @@ jobs:
             echo "archive_sha256=$archive_sha256"
             echo "executable_sha256=$executable_sha256"
           } >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: evaluator_cache
         with:
           path: ${{ steps.evaluator.outputs.dir }}
