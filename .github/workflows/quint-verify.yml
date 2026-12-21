@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: j5ik2o/ci/actions/quint-verify@e6ce08875c4739bdb65e8cb88fa7e376c135471a
+      - uses: j5ik2o/ci/actions/quint-verify@fafa51715fd9a15a474b854218f75ef5baafc38a
         with:
           manifest: quint-verify.json
           mode: pr
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: j5ik2o/ci/actions/quint-verify@e6ce08875c4739bdb65e8cb88fa7e376c135471a
+      - uses: j5ik2o/ci/actions/quint-verify@fafa51715fd9a15a474b854218f75ef5baafc38a
         with:
           manifest: quint-verify.json
           mode: full
